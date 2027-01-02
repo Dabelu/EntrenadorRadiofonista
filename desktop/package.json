@@ -1,7 +1,7 @@
 {
   "name": "entrenador-radiofonista-desktop",
   "productName": "Entrenador Radiofonista",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Entrenador sin conexión para el examen teórico de radiofonista de drones (AESA)",
   "author": "Dabelu",
   "license": "UNLICENSED",
@@ -10,19 +10,59 @@
   "scripts": {
     "app": "node scripts/copia-app.mjs",
     "start": "npm run app && electron .",
-    "dist": "npm run app && electron-builder --win portable --linux AppImage --x64"
+    "dist": "npm run app && electron-builder --win portable --linux AppImage --x64",
+    "dist:mac": "npm run app && electron-builder --mac dmg --universal"
   },
   "build": {
     "appId": "com.dabelu.entrenadorradiofonista",
     "productName": "Entrenador Radiofonista",
-    "directories": { "output": "../dist-desktop", "buildResources": "build" },
-    "files": ["main.js", "app/**", "build/icon.png"],
-    "electronLanguages": ["es", "en-US"],
+    "directories": {
+      "output": "../dist-desktop",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**",
+      "build/icon.png"
+    ],
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
     "afterPack": "scripts/after-pack.cjs",
-    "win": { "target": "portable", "icon": "build/icon.ico", "signAndEditExecutable": false },
-    "portable": { "artifactName": "EntrenadorRadiofonista-${version}-portable.exe" },
-    "linux": { "target": "AppImage", "icon": "build/icon.png", "category": "Education", "synopsis": "Entrenador para el examen teórico de radiofonista de drones" },
-    "appImage": { "artifactName": "EntrenadorRadiofonista-${version}-x86_64.AppImage" },
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "EntrenadorRadiofonista-${version}-portable.exe"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon-mac.png",
+      "category": "public.app-category.education",
+      "electronLanguages": [
+        "es",
+        "en"
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "Entrenador Radiofonista",
+      "artifactName": "EntrenadorRadiofonista-Mac.dmg"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "Education",
+      "synopsis": "Entrenador para el examen teórico de radiofonista de drones"
+    },
+    "appImage": {
+      "artifactName": "EntrenadorRadiofonista-${version}-x86_64.AppImage"
+    },
     "publish": null
   },
   "devDependencies": {

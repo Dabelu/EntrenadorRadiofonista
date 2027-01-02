@@ -1,7 +1,7 @@
 name: Release
 
-# Al publicar una release se compilan el programa de Windows (en un ZIP) y el AppImage
-# de Linux, y se adjuntan junto con el HTML.
+# Al publicar una release se compilan el programa de Windows (en un ZIP), el AppImage
+# de Linux y el DMG de Mac, y se adjuntan junto con el HTML.
 
 on:
   release:
@@ -58,3 +58,36 @@ jobs:
             dist-desktop/*.zip
             dist-desktop/*.AppImage
             dist-desktop/EntrenadorRadiofonista.html
+
+  # El DMG solo se puede crear y probar en un Mac.
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+      - run: npm ci
+      - name: Instalar herramientas de escritorio
+        working-directory: desktop
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - name: Compilar Mac (Apple Silicon e Intel)
+        working-directory: desktop
+        run: npm run dist:mac
+      - name: Instalar y abrir la app
+        run: ./tests/mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EntrenadorRadiofonista-Mac
+          path: dist-desktop/*.dmg
+      - name: Adjuntar a la release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist-desktop/*.dmg

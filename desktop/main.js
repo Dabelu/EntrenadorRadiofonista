@@ -2,6 +2,8 @@
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const path = require('path');
 
+const TITULO = 'Entrenador Radiofonista';
+
 const fuera = (url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); };
 
 function crea() {
@@ -10,7 +12,7 @@ function crea() {
     height: 880,
     minWidth: 360,
     minHeight: 560,
-    title: 'Entrenador Radiofonista',
+    title: TITULO,
     backgroundColor: '#1f66ad',
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
@@ -22,6 +24,20 @@ function crea() {
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); fuera(url); } });
 }
 
-Menu.setApplicationMenu(null);
+// En Mac los atajos (Cmd+Q, Cmd+C, Cmd+W) salen del menú. En Windows y Linux no hace falta.
+const menuMac = () => Menu.buildFromTemplate([
+  { label: TITULO, submenu: [
+    { role: 'about', label: `Acerca de ${TITULO}` }, { type: 'separator' },
+    { role: 'hide', label: `Ocultar ${TITULO}` }, { role: 'hideOthers', label: 'Ocultar otros' }, { role: 'unhide', label: 'Mostrar todo' }, { type: 'separator' },
+    { role: 'quit', label: `Salir de ${TITULO}` },
+  ] },
+  { label: 'Edición', submenu: [{ role: 'copy', label: 'Copiar' }, { role: 'selectAll', label: 'Seleccionar todo' }] },
+  { label: 'Ventana', role: 'windowMenu', submenu: [
+    { role: 'minimize', label: 'Minimizar' }, { role: 'zoom', label: 'Zoom' }, { role: 'togglefullscreen', label: 'Pantalla completa' }, { type: 'separator' },
+    { role: 'close', label: 'Cerrar' },
+  ] },
+]);
+
+Menu.setApplicationMenu(process.platform === 'darwin' ? menuMac() : null);
 app.whenReady().then(crea);
 app.on('window-all-closed', () => app.quit());
